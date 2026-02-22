@@ -1,0 +1,278 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Porta</title>
+
+<style>
+body{
+    margin:0;
+    background:#000;
+    color:#e6e6e6;
+    font-family:Courier New, monospace;
+    text-align:center;
+}
+
+#startScreen{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+#doorButton{
+    width:220px;
+    height:320px;
+    background: url('porta.png') center center no-repeat;
+    background-size: cover;
+    border:none;
+    cursor:pointer;
+}
+
+#game{
+    display:none;
+    padding:20px;
+    margin-top:40px;
+}
+
+button{
+    background:#111;
+    border:1px solid #333;
+    color:#ccc;
+    padding:10px 20px;
+    margin:10px;
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    <div id="doorButton"></div>
+</div>
+
+<div id="game"></div>
+
+<script>
+
+var game = document.getElementById("game");
+var startScreen = document.getElementById("startScreen");
+var doorButton = document.getElementById("doorButton");
+
+var inactivityTimer;
+var inactivityCount = 0;
+var fastAnswers = 0;
+var slowAnswers = 0;
+var lastClickTime = Date.now();
+
+var inactivityMessages = [
+"Você ficou parado.",
+"O silêncio não te protege.",
+"Você está esperando algo acontecer.",
+"Eu continuo aqui.",
+"Treze segundos é tempo demais."
+];
+
+function resetTimer(){
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(showInactivity,13000);
+}
+
+function showInactivity(){
+    inactivityCount++;
+    var msg = inactivityMessages[Math.floor(Math.random()*inactivityMessages.length)];
+    var p = document.createElement("p");
+    p.innerHTML = msg;
+    game.appendChild(p);
+    resetTimer();
+}
+
+function clearGame(){
+    game.innerHTML = "";
+}
+
+function showText(text, next, delay){
+    clearGame();
+    var p = document.createElement("p");
+    p.innerHTML = text;
+    game.appendChild(p);
+    resetTimer();
+    if(next){
+        setTimeout(next, delay || 2000);
+    }
+}
+
+function showChoices(text, yesAction, noAction){
+    clearGame();
+
+    var p = document.createElement("p");
+    p.innerHTML = text;
+    game.appendChild(p);
+
+    var btnYes = document.createElement("button");
+    btnYes.innerHTML = "Sim";
+    btnYes.onclick = function(){
+        checkSpeed();
+        yesAction();
+    };
+
+    var btnNo = document.createElement("button");
+    btnNo.innerHTML = "Não";
+    btnNo.onclick = function(){
+        checkSpeed();
+        noAction();
+    };
+
+    game.appendChild(btnYes);
+    game.appendChild(btnNo);
+
+    resetTimer();
+}
+
+function checkSpeed(){
+    var now = Date.now();
+    var diff = now - lastClickTime;
+    lastClickTime = now;
+
+    if(diff < 2000){
+        fastAnswers++;
+    }else{
+        slowAnswers++;
+    }
+}
+
+function startGame(){
+    startScreen.style.display = "none";
+    game.style.display = "block";
+    intro1();
+}
+
+/* ----- INÍCIO EXPANDIDO ----- */
+
+function intro1(){
+    showChoices(
+        "Você sabia que não precisava tocar na porta?",
+        intro2,
+        function(){
+            showText("Mas tocou mesmo assim.", intro2, 2000);
+        }
+    );
+}
+
+function intro2(){
+    showChoices(
+        "Você está aqui por curiosidade?",
+        intro3,
+        function(){
+            showText("Então por que continua?", intro3, 2000);
+        }
+    );
+}
+
+function intro3(){
+    showChoices(
+        "Você gosta de coisas que não entende?",
+        intro4,
+        intro4
+    );
+}
+
+function intro4(){
+    showChoices(
+        "Se eu pedisse para fechar agora, você fecharia?",
+        function(){
+            showText("Interessante.", stage1, 2000);
+        },
+        function(){
+            showText("Eu imaginei.", stage1, 2000);
+        }
+    );
+}
+
+/* ----- PARTE PRINCIPAL ----- */
+
+function stage1(){
+    showChoices(
+        "Você tem certeza que quer que eu perceba você?",
+        stage2,
+        function(){
+            showText("Então por que tocou na porta?", stage2, 2000);
+        }
+    );
+}
+
+function stage2(){
+    showChoices(
+        "Você está sozinho aí?",
+        function(){
+            showText("Tem certeza?", stage3, 2000);
+        },
+        function(){
+            showText("Eu também.", stage3, 2000);
+        }
+    );
+}
+
+function stage3(){
+    showText("Eu estou observando você desde que entrou...", stage4, 2500);
+}
+
+function stage4(){
+    if(fastAnswers > slowAnswers){
+        showText("Você responde rápido demais.", stage5, 2500);
+    }else{
+        showText("Você pensa antes de responder.", stage5, 2500);
+    }
+}
+
+function stage5(){
+    if(inactivityCount >= 2){
+        showText("Você ficou em silêncio várias vezes.", stage6, 3000);
+    }else{
+        showText("Você não gosta de silêncio.", stage6, 3000);
+    }
+}
+
+function stage6(){
+    showText("Você acha que abriu uma porta dentro do jogo.", stage7, 3000);
+}
+
+function stage7(){
+    showText("Mas não foi dentro.", stage8, 3000);
+}
+
+function stage8(){
+    showText("Você sente isso agora?", false, 0);
+
+    setTimeout(function(){
+        clearGame();
+    },3000);
+
+    setTimeout(function(){
+        showText("Ainda aqui?", stage9, 3000);
+    },6000);
+}
+
+function stage9(){
+    showText("Desde que você entrou...", stage10, 3000);
+}
+
+function stage10(){
+    showText("...eu não estou mais sozinho.", finalStage, 3000);
+}
+
+function finalStage(){
+    showText("Quando você fechar a tela...", function(){
+        showText("...talvez eu esteja por perto.");
+    },3000);
+}
+
+doorButton.onclick = startGame;
+
+</script>
+
+</body>
+</html>
